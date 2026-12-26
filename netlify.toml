@@ -1,0 +1,8 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
+
+# The Next.js app lives in frontend/; there is no package.json at the repo root.
+# publish is relative to base.
+[build]
+  base = "frontend"
+  command = "npm run build"
+  publish = ".next"
