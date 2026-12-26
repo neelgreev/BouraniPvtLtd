@@ -12,3 +12,4 @@
   to = "https://bourani-test.duckdns.org/api/:splat"
   status = 200
   force = true
+# trigger rebuild for NEXT_PUBLIC_API_URL proxy
