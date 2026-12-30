@@ -3,7 +3,8 @@
 import { clsx } from 'clsx';
 import { Loader2, X, Inbox, ChevronLeft, ChevronRight, Star, AlertCircle } from 'lucide-react';
 import Link from 'next/link';
-import { forwardRef, useEffect, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
+import { forwardRef, useEffect, useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
+import { createPortal } from 'react-dom';
 
 export const cn = clsx;
 
@@ -375,6 +376,8 @@ export function ErrorBox({ error, onRetry }: { error: unknown; onRetry?: () => v
 
 /* ------------------------------------------------------------------ Modal */
 export function Modal({ open, onClose, title, children, footer, size = 'md' }: { open: boolean; onClose: () => void; title?: ReactNode; children: ReactNode; footer?: ReactNode; size?: 'sm' | 'md' | 'lg' | 'xl' }) {
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
@@ -386,11 +389,11 @@ export function Modal({ open, onClose, title, children, footer, size = 'md' }: {
       document.body.style.overflow = prev;
     };
   }, [open, onClose]);
-  if (!open) return null;
+  if (!open || !mounted) return null;
   const sizes = { sm: 'sm:max-w-md', md: 'sm:max-w-lg', lg: 'sm:max-w-2xl', xl: 'sm:max-w-4xl' };
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 flex animate-[fadeIn_0.2s_ease] items-end justify-center bg-[rgb(20_8_12/0.5)] backdrop-blur-[6px] sm:items-center sm:p-5 print:hidden"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-[rgb(20_8_12/0.5)] backdrop-blur-[6px] sm:items-center sm:p-5 print:hidden"
       onMouseDown={onClose}
     >
       <div
@@ -404,6 +407,7 @@ export function Modal({ open, onClose, title, children, footer, size = 'md' }: {
           <div className="flex shrink-0 items-center justify-between border-b border-slate-200 px-[22px] py-4">
             <h2 className="text-base font-extrabold tracking-[-0.01em] text-slate-900">{title}</h2>
             <button
+              type="button"
               onClick={onClose}
               className="flex h-7 w-7 items-center justify-center rounded-lg bg-slate-50 text-slate-500 transition hover:bg-red-50 hover:text-red-600"
               aria-label="Close"
@@ -412,10 +416,11 @@ export function Modal({ open, onClose, title, children, footer, size = 'md' }: {
             </button>
           </div>
         )}
-        <div className="overflow-y-auto px-[22px] py-5">{children}</div>
+        <div className="min-h-0 flex-1 overflow-y-auto px-[22px] py-5">{children}</div>
         {footer && <div className="flex shrink-0 flex-wrap justify-end gap-2.5 border-t border-slate-200 bg-slate-50 px-[22px] py-3.5">{footer}</div>}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 

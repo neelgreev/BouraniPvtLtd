@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { mutate as globalMutate } from 'swr';
 import { toast } from 'sonner';
 import { Store, Plus, Pencil } from 'lucide-react';
@@ -138,6 +138,7 @@ function LocationModal({ loc, onClose, onSaved }: { loc: Location | null; onClos
     is_active: loc?.is_active ?? true,
   });
   const [saving, setSaving] = useState(false);
+  const formId = useId();
   const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) => setF((p) => ({ ...p, [k]: v }));
 
   const save = async () => {
@@ -180,13 +181,20 @@ function LocationModal({ loc, onClose, onSaved }: { loc: Location | null; onClos
           <Button variant="outline" onClick={onClose} disabled={saving}>
             Cancel
           </Button>
-          <Button onClick={save} loading={saving}>
+          <Button type="submit" form={formId} loading={saving}>
             {loc ? 'Save changes' : 'Create location'}
           </Button>
         </>
       }
     >
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <form
+        id={formId}
+        onSubmit={(e) => {
+          e.preventDefault();
+          void save();
+        }}
+        className="grid grid-cols-1 gap-4 sm:grid-cols-2"
+      >
         <Field label="Code" required hint="Short code used on invoice numbers, e.g. FR01">
           <Input value={f.code} onChange={(e) => set('code', e.target.value.toUpperCase())} maxLength={10} className="font-mono" autoFocus />
         </Field>
@@ -223,7 +231,7 @@ function LocationModal({ loc, onClose, onSaved }: { loc: Location | null; onClos
         <div className="sm:col-span-2">
           <Toggle checked={f.is_active} onChange={(v) => set('is_active', v)} label="Active (inactive locations are hidden from selectors)" />
         </div>
-      </div>
+      </form>
     </Modal>
   );
 }

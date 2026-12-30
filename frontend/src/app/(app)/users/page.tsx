@@ -280,13 +280,20 @@ function UserModal({ user, isSelf, onClose, onSaved }: { user: User | null; isSe
           <Button variant="outline" onClick={onClose} disabled={saving}>
             Cancel
           </Button>
-          <Button onClick={save} loading={saving}>
+          <Button type="submit" form="user-modal-form" loading={saving}>
             {user ? 'Save changes' : 'Create user'}
           </Button>
         </>
       }
     >
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <form
+        id="user-modal-form"
+        onSubmit={(e) => {
+          e.preventDefault();
+          void save();
+        }}
+        className="grid grid-cols-1 gap-4 sm:grid-cols-2"
+      >
         <Field label="Full name" required>
           <Input value={f.name} onChange={(e) => set('name', e.target.value)} autoFocus />
         </Field>
@@ -340,7 +347,7 @@ function UserModal({ user, isSelf, onClose, onSaved }: { user: User | null; isSe
             <Input type="password" value={f.password} onChange={(e) => set('password', e.target.value)} autoComplete="new-password" />
           </Field>
         )}
-      </div>
+      </form>
     </Modal>
   );
 }

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { toast } from 'sonner';
 import { api, errMsg } from '@/lib/api';
 import type { Vendor } from '@/lib/types';
@@ -47,6 +47,7 @@ export default function VendorFormModal({
 }) {
   const [f, setF] = useState<Form>(empty);
   const [saving, setSaving] = useState(false);
+  const formId = useId();
 
   useEffect(() => {
     if (!open) return;
@@ -74,7 +75,7 @@ export default function VendorFormModal({
   const save = async () => {
     if (!f.name.trim()) return toast.error('Vendor name is required');
     const days = Number(f.exchange_window_days);
-    if (!Number.isFinite(days) || days < 0) return toast.error('Exchange window must be 0 or more days');
+    if (!Number.isFinite(days) || days < 0 || days > 3650) return toast.error('Exchange window must be between 0 and 3650 days');
     const body = {
       code: f.code.trim() || undefined,
       name: f.name.trim(),
@@ -112,13 +113,20 @@ export default function VendorFormModal({
           <Button variant="outline" onClick={onClose} disabled={saving}>
             Cancel
           </Button>
-          <Button onClick={save} loading={saving}>
+          <Button type="submit" form={formId} loading={saving}>
             {vendor ? 'Save changes' : 'Create vendor'}
           </Button>
         </>
       }
     >
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <form
+        id={formId}
+        onSubmit={(e) => {
+          e.preventDefault();
+          void save();
+        }}
+        className="grid grid-cols-1 gap-4 sm:grid-cols-2"
+      >
         <Field label="Vendor name" required>
           <Input value={f.name} onChange={(e) => set('name', e.target.value)} autoFocus />
         </Field>
@@ -152,7 +160,7 @@ export default function VendorFormModal({
         <div className="sm:col-span-2">
           <Toggle checked={f.is_active} onChange={(v) => set('is_active', v)} label="Active vendor" />
         </div>
-      </div>
+      </form>
     </Modal>
   );
 }

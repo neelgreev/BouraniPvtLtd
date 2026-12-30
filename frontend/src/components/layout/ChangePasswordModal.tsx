@@ -43,7 +43,7 @@ export default function ChangePasswordModal({ open, onClose }: { open: boolean; 
           <Input type="password" value={confirm} onChange={(e) => setConfirm(e.target.value)} required />
         </Field>
         <div className="flex justify-end gap-2 pt-2">
-          <Button variant="outline" onClick={onClose}>
+          <Button variant="outline" onClick={onClose} disabled={busy}>
             Cancel
           </Button>
           <Button type="submit" loading={busy}>
